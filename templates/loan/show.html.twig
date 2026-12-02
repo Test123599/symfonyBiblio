@@ -1,0 +1,69 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détail de l’emprunt{% endblock %}
+
+{% block body %}
+    <h1>Détail de l’emprunt</h1>
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ loan.id }}</td>
+            </tr>
+            <tr>
+                <th>Étudiant</th>
+                <td>{{ loan.user ? loan.user.email : 'Non renseigné (emprunt historique)' }}</td>
+            </tr>
+            <tr>
+                <th>Livre</th>
+                <td>
+                    {% if loan.book %}
+                        {{ loan.book.titre }}
+                        <span class="muted">(ISBN : {{ loan.book.isbn }})</span>
+                    {% else %}
+                        Non renseigné (emprunt historique)
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <th>Date de l’emprunt</th>
+                <td>{{ loan.dateEmprunt ? loan.dateEmprunt|date('d/m/Y') : '' }}</td>
+            </tr>
+            <tr>
+                <th>Date de retour prévue</th>
+                <td>{{ loan.dateRetourPrevue ? loan.dateRetourPrevue|date('d/m/Y') : '' }}</td>
+            </tr>
+            <tr>
+                <th>Date de retour effective</th>
+                <td>{{ loan.dateRetourEffective ? loan.dateRetourEffective|date('d/m/Y') : 'Non rendu' }}</td>
+            </tr>
+            <tr>
+                <th>Statut</th>
+                <td><span class="badge badge-{{ loan.statusClass }}">{{ loan.statusLabel }}</span></td>
+            </tr>
+            {% if loan.overdue %}
+                <tr>
+                    <th>Retard</th>
+                    <td><span class="badge badge-danger">{{ loan.daysOverdue }} jour(s) de retard</span></td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+
+    <div class="quick-links">
+        <a class="btn" href="{{ path('app_loan_index') }}">Retour à la liste</a>
+        <a class="btn" href="{{ path('app_loan_edit', {'id': loan.id}) }}">Modifier les dates</a>
+
+        {% if not loan.returned %}
+            <form method="post" action="{{ path('app_loan_return', {'id': loan.id}) }}" class="inline-form" onsubmit="return confirm('Confirmer le retour de ce livre ?');">
+                <input type="hidden" name="_token" value="{{ csrf_token('return' ~ loan.id) }}">
+                <button class="btn" type="submit">Enregistrer le retour</button>
+            </form>
+        {% endif %}
+    </div>
+
+    <div style="margin-top: 20px;">
+        {{ include('loan/_delete_form.html.twig') }}
+    </div>
+{% endblock %}

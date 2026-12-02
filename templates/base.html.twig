@@ -1,24 +1,222 @@
+{% import 'components/icon.html.twig' as icons %}
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        {% block stylesheets %}
-        {% endblock %}
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Bibliothèque{% endblock %}</title>
 
-        {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
-        {% endblock %}
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>📚</text></svg>">
 
-        {% set frankenphp_hot_reload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
-        {% if frankenphp_hot_reload %}
-        <meta name="frankenphp-hot-reload:url" content="{{ frankenphp_hot_reload }}">
-        <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
-        <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
+    {% block stylesheets %}{% endblock %}
+
+    {% block javascripts %}
+        {% block importmap %}{{ importmap('app') }}{% endblock %}
+    {% endblock %}
+</head>
+
+<body>
+{% if app.user %}
+    <a class="sr-only" href="#main-content">Aller au contenu principal</a>
+{% endif %}
+
+<div class="{{ app.user ? 'app-shell' : 'auth-shell' }}">
+    {% if app.user %}
+        <aside class="sidebar" id="app-sidebar" aria-label="Navigation principale">
+            <div class="sidebar-brand">
+                <span class="brand-mark">{{ icons.icon('library', 22) }}</span>
+                <span class="brand-text">
+                    <strong>Bibliothèque</strong>
+                    <small>{{ is_granted('ROLE_LIBRARIAN') ? 'Espace bibliothécaire' : 'Espace étudiant' }}</small>
+                </span>
+            </div>
+
+            <nav class="sidebar-nav">
+                {% set route = app.request.attributes.get('_route') %}
+
+                {% if is_granted('ROLE_LIBRARIAN') %}
+                    <div class="nav-group">
+                        <p class="nav-label">Vue d’ensemble</p>
+                        <a class="nav-link {{ route == 'app_librarian_dashboard' ? 'is-active' }}" href="{{ path('app_librarian_dashboard') }}">
+                            {{ icons.icon('dashboard') }}<span>Tableau de bord</span>
+                        </a>
+                    </div>
+
+                    <div class="nav-group">
+                        <p class="nav-label">Catalogue</p>
+                        <a class="nav-link {{ route starts with 'app_book_' ? 'is-active' }}" href="{{ path('app_book_index') }}">
+                            {{ icons.icon('book') }}<span>Livres</span>
+                        </a>
+                        <a class="nav-link {{ route starts with 'app_author_' ? 'is-active' }}" href="{{ path('app_author_index') }}">
+                            {{ icons.icon('author') }}<span>Auteurs</span>
+                        </a>
+                        <a class="nav-link {{ route starts with 'app_category_' ? 'is-active' }}" href="{{ path('app_category_index') }}">
+                            {{ icons.icon('tag') }}<span>Catégories</span>
+                        </a>
+                        <a class="nav-link {{ route starts with 'app_publisher_' ? 'is-active' }}" href="{{ path('app_publisher_index') }}">
+                            {{ icons.icon('building') }}<span>Éditeurs</span>
+                        </a>
+                    </div>
+
+                    <div class="nav-group">
+                        <p class="nav-label">Circulation</p>
+                        <a class="nav-link {{ route starts with 'app_loan_' ? 'is-active' }}" href="{{ path('app_loan_index') }}">
+                            {{ icons.icon('loan') }}<span>Emprunts</span>
+                        </a>
+                        <a class="nav-link {{ route == 'app_loan_unreturned' ? 'is-active' }}" href="{{ path('app_loan_unreturned') }}">
+                            {{ icons.icon('alert') }}<span>Livres non rendus</span>
+                        </a>
+                        <a class="nav-link {{ route starts with 'app_reservation_' ? 'is-active' }}" href="{{ path('app_reservation_index') }}">
+                            {{ icons.icon('calendar') }}<span>Réservations</span>
+                        </a>
+                    </div>
+
+                    <div class="nav-group">
+                        <p class="nav-label">Administration</p>
+                        <a class="nav-link {{ route == 'app_librarian_users' ? 'is-active' }}" href="{{ path('app_librarian_users') }}">
+                            {{ icons.icon('users') }}<span>Utilisateurs</span>
+                        </a>
+                    </div>
+                {% elseif is_granted('ROLE_STUDENT') %}
+                    <div class="nav-group">
+                        <p class="nav-label">Vue d’ensemble</p>
+                        <a class="nav-link {{ route in ['app_student_dashboard', 'app_student_dashboard_alias'] ? 'is-active' }}" href="{{ path('app_student_dashboard') }}">
+                            {{ icons.icon('dashboard') }}<span>Tableau de bord</span>
+                        </a>
+                    </div>
+
+                    <div class="nav-group">
+                        <p class="nav-label">Découvrir</p>
+                        <a class="nav-link {{ route in ['app_catalogue', 'app_catalogue_show'] ? 'is-active' }}" href="{{ path('app_catalogue') }}">
+                            {{ icons.icon('search') }}<span>Catalogue</span>
+                        </a>
+                        <a class="nav-link {{ route starts with 'app_student_ai_recommendations' ? 'is-active' }}" href="{{ path('app_student_ai_recommendations') }}">
+                            {{ icons.icon('sparkles') }}<span>Recommandation de livres IA</span>
+                        </a>
+                        <a class="nav-link {{ route starts with 'app_student_reader_assistant' ? 'is-active' }}" href="{{ path('app_student_reader_assistant') }}">
+                            {{ icons.icon('chat') }}<span>Assistant conversationnel IA</span>
+                        </a>
+                    </div>
+
+                    <div class="nav-group">
+                        <p class="nav-label">Mon espace</p>
+                        <a class="nav-link {{ route == 'app_student_reservations' ? 'is-active' }}" href="{{ path('app_student_reservations') }}">
+                            {{ icons.icon('calendar') }}<span>Mes réservations</span>
+                        </a>
+                        <a class="nav-link {{ route == 'app_student_loans' ? 'is-active' }}" href="{{ path('app_student_loans') }}">
+                            {{ icons.icon('loan') }}<span>Mes emprunts</span>
+                        </a>
+                    </div>
+                {% endif %}
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-user">
+                    <span class="avatar">{{ app.user.email|slice(0, 2)|upper }}</span>
+                    <span class="sidebar-user-info">
+                        <strong>{{ app.user.email }}</strong>
+                        <small>{{ is_granted('ROLE_LIBRARIAN') ? 'Bibliothécaire' : (is_granted('ROLE_STUDENT') ? 'Étudiant' : 'Utilisateur') }}</small>
+                    </span>
+                </div>
+                <a class="sidebar-logout" href="{{ path('app_logout') }}">
+                    {{ icons.icon('logout', 18) }}<span>Déconnexion</span>
+                </a>
+            </div>
+        </aside>
+
+        <button type="button" class="sidebar-overlay" data-sidebar-close hidden aria-label="Fermer le menu"></button>
+    {% endif %}
+
+    <div class="{{ app.user ? 'app-main' : 'auth-main' }}">
+        {% if app.user %}
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" class="icon-button menu-toggle" data-sidebar-toggle aria-controls="app-sidebar" aria-expanded="false" aria-label="Ouvrir le menu">
+                        {{ icons.icon('menu', 20) }}
+                    </button>
+                    <div class="topbar-context">
+                        <span class="topbar-eyebrow">{{ is_granted('ROLE_LIBRARIAN') ? 'Administration' : 'Mon espace' }}</span>
+                        <strong>{{ is_granted('ROLE_LIBRARIAN') ? 'Gestion de la bibliothèque' : 'Bibliothèque numérique' }}</strong>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <div class="topbar-user">
+                        <span class="avatar">{{ app.user.email|slice(0, 2)|upper }}</span>
+                        <span class="topbar-user-info">
+                            <span>{{ app.user.email }}</span>
+                            <small>{{ is_granted('ROLE_LIBRARIAN') ? 'Bibliothécaire' : 'Étudiant' }}</small>
+                        </span>
+                    </div>
+                    <a class="btn btn-ghost btn-small" href="{{ path('app_logout') }}">
+                        {{ icons.icon('logout', 16) }}<span>Déconnexion</span>
+                    </a>
+                </div>
+            </header>
         {% endif %}
-    </head>
-    <body>
-        {% block body %}{% endblock %}
-    </body>
+
+        <main class="{{ app.user ? 'page-content' : '' }}" id="main-content">
+            {% for label, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="flash flash-{{ label }}" role="status">{{ message }}</div>
+                {% endfor %}
+            {% endfor %}
+
+            {% block body %}{% endblock %}
+        </main>
+
+        {% if app.user %}
+            <footer class="app-footer">
+                Gestion de bibliothèque
+            </footer>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    (() => {
+        const closeSidebar = () => {
+            const shell = document.querySelector('.app-shell');
+            if (!shell) { return; }
+            shell.classList.remove('sidebar-open');
+            document.querySelectorAll('[data-sidebar-toggle]').forEach((button) => {
+                button.setAttribute('aria-expanded', 'false');
+            });
+            const overlay = document.querySelector('[data-sidebar-close]');
+            if (overlay) { overlay.hidden = true; }
+        };
+
+        document.addEventListener('click', (event) => {
+            const target = event.target;
+            if (!(target instanceof Element)) { return; }
+
+            if (target.closest('[data-sidebar-toggle]')) {
+                const shell = document.querySelector('.app-shell');
+                if (!shell) { return; }
+                const willOpen = !shell.classList.contains('sidebar-open');
+                shell.classList.toggle('sidebar-open', willOpen);
+                document.querySelectorAll('[data-sidebar-toggle]').forEach((button) => {
+                    button.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+                });
+                const overlay = document.querySelector('[data-sidebar-close]');
+                if (overlay) { overlay.hidden = !willOpen; }
+                return;
+            }
+
+            if (target.closest('[data-sidebar-close]')) {
+                closeSidebar();
+                return;
+            }
+
+            if (target.closest('.sidebar .nav-link, .sidebar .sidebar-logout')) {
+                closeSidebar();
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') { closeSidebar(); }
+        });
+    })();
+</script>
+</body>
 </html>

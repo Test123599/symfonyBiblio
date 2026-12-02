@@ -1,0 +1,115 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Recommandation de livres IA{% endblock %}
+
+{% block body %}
+    <section class="ai-page" aria-labelledby="ai-recommendations-title">
+        <p class="eyebrow">Agent IA 1</p>
+        <h1 id="ai-recommendations-title">Recommandation de livres IA</h1>
+        <p class="muted">
+            Décrivez librement vos intérêts, votre niveau ou vos envies. Les recommandations sont produites uniquement
+            à partir de livres réellement présents dans le catalogue, avec une explication et un lien vers la fiche.
+        </p>
+
+        <form method="post" action="{{ path('app_student_ai_recommendations_submit') }}" class="ai-form ai-recommendation-form" data-ai-form novalidate>
+            <input type="hidden" name="_token" value="{{ csrf_token('ai_recommendation') }}">
+
+            <label for="ai-recommendation-request">Votre demande</label>
+            <textarea
+                id="ai-recommendation-request"
+                name="request"
+                rows="5"
+                maxlength="2000"
+                required
+                placeholder="Ex. : Je débute en Python et je veux un livre clair."
+            >{{ submittedQuery }}</textarea>
+            <p class="field-help">2000 caractères maximum. N’envoyez pas d’informations personnelles.</p>
+
+            <div class="ai-actions">
+                <button type="submit" class="btn" data-ai-submit>Obtenir des recommandations</button>
+                <span class="loading-indicator" data-ai-loading hidden role="status" aria-live="polite">Analyse du catalogue…</span>
+            </div>
+        </form>
+
+        {% if result is not null %}
+            <section class="ai-results" aria-live="polite" aria-labelledby="ai-results-title">
+                <h2 id="ai-results-title">Résultat</h2>
+
+                {% if result.status == 'invalid_request' %}
+                    <div class="flash flash-error">{{ result.message }}</div>
+                {% elseif result.status == 'too_long' %}
+                    <div class="flash flash-error">{{ result.message }}</div>
+                {% elseif result.status == 'forbidden' %}
+                    <div class="flash flash-error">{{ result.message }}</div>
+                {% elseif result.status == 'provider_unavailable' %}
+                    <div class="flash flash-error">
+                        <strong>Service IA indisponible.</strong> {{ result.message }}
+                        Aucune recommandation n’est inventée. Vous pouvez consulter le catalogue directement.
+                    </div>
+                {% elseif result.status == 'no_matching_books' %}
+                    <div class="empty-state ai-empty">
+                        <p><strong>Aucun livre pertinent n’a été trouvé.</strong></p>
+                        <p>{{ result.message }}</p>
+                        <a class="btn btn-outline" href="{{ path('app_catalogue') }}">Consulter le catalogue</a>
+                    </div>
+                {% else %}
+                    <p class="muted">{{ result.message }}</p>
+
+                    {% if result.recommendations is not empty %}
+                        <div class="ai-card-grid" role="list">
+                            {% for recommendation in result.recommendations %}
+                                {% set book = recommendation.book %}
+                                <article class="book-card ai-card" role="listitem">
+                                    <div class="book-card-header">
+                                        <div class="book-cover" aria-hidden="true">{{ book.title ? book.title|slice(0, 2)|upper : '📖' }}</div>
+                                        <div>
+                                            <h3><a href="{{ path('app_catalogue_show', {'id': book.id}) }}">{{ book.title }}</a></h3>
+                                            <span class="badge badge-{{ book.available ? 'success' : 'danger' }}">{{ book.availability }}</span>
+                                        </div>
+                                    </div>
+
+                                    <dl class="ai-book-meta">
+                                        <div><dt>Auteur</dt><dd>{{ book.author ? book.author : 'Non renseigné' }}</dd></div>
+                                        <div><dt>Catégorie</dt><dd>{{ book.category ? book.category : 'Non renseignée' }}</dd></div>
+                                        <div><dt>Exemplaires disponibles</dt><dd>{{ book.quantity }}</dd></div>
+                                        <div><dt>Éditeur</dt><dd>{{ book.publisher ? book.publisher : 'Non renseigné' }}</dd></div>
+                                    </dl>
+
+                                    <div class="ai-reason">
+                                        <strong>Pourquoi ce livre ?</strong>
+                                        <p>{{ recommendation.reason }}</p>
+                                    </div>
+
+                                    <a class="btn btn-small ai-detail-link" href="{{ path('app_catalogue_show', {'id': book.id}) }}">Voir la fiche réelle du livre</a>
+                                </article>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="empty-state ai-empty">
+                            <p><strong>Aucune recommandation vérifiée.</strong></p>
+                            <a class="btn btn-outline" href="{{ path('app_catalogue') }}">Consulter le catalogue</a>
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </section>
+        {% else %}
+            <div class="empty-state ai-empty">
+                <p><strong>Aucune demande pour le moment.</strong></p>
+                <p>Saisissez vos envies pour obtenir des suggestions fondées sur les livres disponibles dans la base.</p>
+            </div>
+        {% endif %}
+    </section>
+
+    <script>
+        (() => {
+            document.querySelectorAll('[data-ai-form]').forEach((form) => {
+                form.addEventListener('submit', () => {
+                    const button = form.querySelector('[data-ai-submit]');
+                    const loading = form.querySelector('[data-ai-loading]');
+                    if (button) { button.disabled = true; button.dataset.originalLabel = button.textContent; button.textContent = 'Analyse…'; }
+                    if (loading) { loading.hidden = false; }
+                });
+            });
+        })();
+    </script>
+{% endblock %}

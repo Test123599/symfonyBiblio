@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Book{% endblock %}
+
+{% block body %}
+    <h1>Book</h1>
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ book.id }}</td>
+            </tr>
+            <tr>
+                <th>Titre</th>
+                <td>{{ book.titre }}</td>
+            </tr>
+            <tr>
+                <th>Isbn</th>
+                <td>{{ book.isbn }}</td>
+            </tr>
+            <tr>
+                <th>Année</th>
+                <td>{{ book.année ? book.année|date('Y-m-d H:i:s') : '' }}</td>
+            </tr>
+            <tr>
+                <th>Résumé</th>
+                <td>{{ book.résumé }}</td>
+            </tr>
+            <tr>
+                <th>Quantité</th>
+                <td>{{ book.quantité }}</td>
+            </tr>
+            <tr>
+                <th>Statut</th>
+                <td>
+                    <span class="badge badge-{{ book.isAvailable ? 'success' : 'danger' }}">{{ book.statut }}</span>
+                </td>
+            </tr>
+            <tr>
+                <th>Image</th>
+                <td>{{ book.image }}</td>
+            </tr>
+            <tr>
+                <th>Auteur</th>
+                <td>{{ book.author ? book.author.prénom ~ ' ' ~ book.author.nom : '' }}</td>
+            </tr>
+            <tr>
+                <th>Catégorie</th>
+                <td>{{ book.category ? book.category.nom : '' }}</td>
+            </tr>
+            <tr>
+                <th>Éditeur</th>
+                <td>{{ book.publisher ? book.publisher.nom : '' }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_book_index') }}">back to list</a>
+
+    <a href="{{ path('app_book_edit', {'id': book.id}) }}">edit</a>
+
+    {{ include('book/_delete_form.html.twig') }}
+{% endblock %}

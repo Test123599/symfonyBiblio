@@ -1,0 +1,138 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes emprunts{% endblock %}
+
+{% block body %}
+    <h1>Mes emprunts</h1>
+
+    <p class="muted">Consultez vos emprunts en cours, les retours effectués et les éventuels retards. La gestion des emprunts et des retours est assurée par la bibliothèque.</p>
+
+    {% if overdueLoans is not empty %}
+        <div class="overdue-box">
+            Attention : {{ overdueLoans|length }} emprunt(s) en retard. Veuillez contacter la bibliothèque pour organiser le retour.
+        </div>
+    {% endif %}
+
+    {% if overdueLoans is empty and activeLoans is empty and returnedLoans is empty %}
+        <div class="empty-state">
+            <p><strong>Vous n’avez aucun emprunt enregistré.</strong></p>
+            <p>Réservez un livre depuis le catalogue pour pouvoir l’emprunter auprès de la bibliothèque.</p>
+            <a class="btn btn-outline" href="{{ path('app_catalogue') }}">Voir le catalogue</a>
+        </div>
+    {% else %}
+        <section class="list-section">
+            <h2>Emprunts en retard ({{ overdueLoans|length }})</h2>
+
+            {% if overdueLoans is empty %}
+                <p class="muted">Aucun emprunt en retard.</p>
+            {% else %}
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Livre</th>
+                                <th>Date de l’emprunt</th>
+                                <th>Retour prévu</th>
+                                <th>Retard</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for loan in overdueLoans %}
+                            <tr>
+                                <td>
+                                    {% if loan.book %}
+                                        <a href="{{ path('app_catalogue_show', {'id': loan.book.id}) }}">{{ loan.book.titre }}</a>
+                                    {% else %}
+                                        <span class="muted">Livre supprimé</span>
+                                    {% endif %}
+                                </td>
+                                <td class="nowrap">{{ loan.dateEmprunt ? loan.dateEmprunt|date('d/m/Y') : '' }}</td>
+                                <td class="nowrap">{{ loan.dateRetourPrevue ? loan.dateRetourPrevue|date('d/m/Y') : '' }}</td>
+                                <td><span class="badge badge-danger">{{ loan.daysOverdue }} jour(s)</span></td>
+                                <td><span class="badge badge-danger">{{ loan.statusLabel }}</span></td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </section>
+
+        <section class="list-section">
+            <h2>Emprunts en cours ({{ activeLoans|length }})</h2>
+
+            {% if activeLoans is empty %}
+                <p class="muted">Aucun emprunt en cours.</p>
+            {% else %}
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Livre</th>
+                                <th>Date de l’emprunt</th>
+                                <th>Retour prévu</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for loan in activeLoans %}
+                            <tr>
+                                <td>
+                                    {% if loan.book %}
+                                        <a href="{{ path('app_catalogue_show', {'id': loan.book.id}) }}">{{ loan.book.titre }}</a>
+                                    {% else %}
+                                        <span class="muted">Livre supprimé</span>
+                                    {% endif %}
+                                </td>
+                                <td class="nowrap">{{ loan.dateEmprunt ? loan.dateEmprunt|date('d/m/Y') : '' }}</td>
+                                <td class="nowrap">{{ loan.dateRetourPrevue ? loan.dateRetourPrevue|date('d/m/Y') : '' }}</td>
+                                <td><span class="badge badge-warning">{{ loan.statusLabel }}</span></td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </section>
+
+        <section class="list-section">
+            <h2>Livres rendus ({{ returnedLoans|length }})</h2>
+
+            {% if returnedLoans is empty %}
+                <p class="muted">Aucun livre rendu pour le moment.</p>
+            {% else %}
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Livre</th>
+                                <th>Date de l’emprunt</th>
+                                <th>Retour prévu</th>
+                                <th>Retour effectif</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for loan in returnedLoans %}
+                            <tr>
+                                <td>
+                                    {% if loan.book %}
+                                        <a href="{{ path('app_catalogue_show', {'id': loan.book.id}) }}">{{ loan.book.titre }}</a>
+                                    {% else %}
+                                        <span class="muted">Livre supprimé</span>
+                                    {% endif %}
+                                </td>
+                                <td class="nowrap">{{ loan.dateEmprunt ? loan.dateEmprunt|date('d/m/Y') : '' }}</td>
+                                <td class="nowrap">{{ loan.dateRetourPrevue ? loan.dateRetourPrevue|date('d/m/Y') : '' }}</td>
+                                <td class="nowrap">{{ loan.dateRetourEffective ? loan.dateRetourEffective|date('d/m/Y') : '' }}</td>
+                                <td><span class="badge badge-success">{{ loan.statusLabel }}</span></td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </section>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Livres non rendus{% endblock %}
+
+{% block body %}
+    <h1>Livres non rendus</h1>
+
+    <p class="muted">Cette page affiche uniquement les emprunts dont le retour effectif n’a pas encore été enregistré.</p>
+
+    <h2>Emprunts en retard ({{ overdueLoans|length }})</h2>
+
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Étudiant</th>
+                    <th>Livre</th>
+                    <th>Date de l’emprunt</th>
+                    <th>Retour prévu</th>
+                    <th>Retard</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for loan in overdueLoans %}
+                <tr>
+                    <td>{{ loan.user ? loan.user.email : 'Non renseigné' }}</td>
+                    <td>{{ loan.book ? loan.book.titre : 'Non renseigné' }}</td>
+                    <td>{{ loan.dateEmprunt ? loan.dateEmprunt|date('d/m/Y') : '' }}</td>
+                    <td>{{ loan.dateRetourPrevue ? loan.dateRetourPrevue|date('d/m/Y') : '' }}</td>
+                    <td><span class="badge badge-danger">{{ loan.daysOverdue }} jour(s)</span></td>
+                    <td class="actions">
+                        <a href="{{ path('app_loan_show', {'id': loan.id}) }}">Détails</a>
+                        <form class="inline-form" method="post" action="{{ path('app_loan_return', {'id': loan.id}) }}" onsubmit="return confirm('Confirmer le retour de ce livre ?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('return' ~ loan.id) }}">
+                            <button type="submit" class="btn-small">Retourner le livre</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="6" class="muted">Aucun emprunt en retard.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <h2>Emprunts en cours ({{ activeLoans|length }})</h2>
+
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Étudiant</th>
+                    <th>Livre</th>
+                    <th>Date de l’emprunt</th>
+                    <th>Retour prévu</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for loan in activeLoans %}
+                <tr>
+                    <td>{{ loan.user ? loan.user.email : 'Non renseigné' }}</td>
+                    <td>{{ loan.book ? loan.book.titre : 'Non renseigné' }}</td>
+                    <td>{{ loan.dateEmprunt ? loan.dateEmprunt|date('d/m/Y') : '' }}</td>
+                    <td>{{ loan.dateRetourPrevue ? loan.dateRetourPrevue|date('d/m/Y') : '' }}</td>
+                    <td><span class="badge badge-warning">En cours</span></td>
+                    <td class="actions">
+                        <a href="{{ path('app_loan_show', {'id': loan.id}) }}">Détails</a>
+                        <form class="inline-form" method="post" action="{{ path('app_loan_return', {'id': loan.id}) }}" onsubmit="return confirm('Confirmer le retour de ce livre ?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('return' ~ loan.id) }}">
+                            <button type="submit" class="btn-small">Retourner le livre</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="6" class="muted">Aucun emprunt en cours.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

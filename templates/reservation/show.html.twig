@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détail de la réservation{% endblock %}
+
+{% block body %}
+    <h1>Détail de la réservation</h1>
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ reservation.id }}</td>
+            </tr>
+            <tr>
+                <th>Étudiant</th>
+                <td>{{ reservation.user ? reservation.user.email : 'Non renseigné (réservation historique)' }}</td>
+            </tr>
+            <tr>
+                <th>Livre</th>
+                <td>
+                    {% if reservation.book %}
+                        {{ reservation.book.titre }}
+                        <span class="muted">(ISBN : {{ reservation.book.isbn }})</span>
+                    {% else %}
+                        Non renseigné (réservation historique)
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <th>Date de réservation</th>
+                <td>{{ reservation.dateReservation ? reservation.dateReservation|date('d/m/Y') : '' }}</td>
+            </tr>
+            <tr>
+                <th>Date d’expiration</th>
+                <td>{{ reservation.dateExpiration ? reservation.dateExpiration|date('d/m/Y') : '' }}</td>
+            </tr>
+            <tr>
+                <th>Statut</th>
+                <td><span class="badge badge-{{ reservation.statusClass }}">{{ reservation.effectiveStatut }}</span></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="quick-links">
+        <a class="btn" href="{{ path('app_reservation_index') }}">Retour à la liste</a>
+        <a class="btn" href="{{ path('app_reservation_edit', {'id': reservation.id}) }}">Modifier</a>
+    </div>
+
+    <div style="margin-top: 20px;">
+        {{ include('reservation/_delete_form.html.twig') }}
+    </div>
+{% endblock %}

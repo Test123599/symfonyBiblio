@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des réservations{% endblock %}
+
+{% block body %}
+    <h1>Gestion des réservations</h1>
+
+    <div class="quick-links">
+        <a class="btn" href="{{ path('app_reservation_new') }}">Créer une réservation</a>
+    </div>
+
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Id</th>
+                    <th>Étudiant</th>
+                    <th>Livre</th>
+                    <th>Date de réservation</th>
+                    <th>Date d’expiration</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for reservation in reservations %}
+                <tr>
+                    <td>{{ reservation.id }}</td>
+                    <td>{{ reservation.user ? reservation.user.email : 'Non renseigné' }}</td>
+                    <td>{{ reservation.book ? reservation.book.titre : 'Non renseigné' }}</td>
+                    <td>{{ reservation.dateReservation ? reservation.dateReservation|date('d/m/Y') : '' }}</td>
+                    <td>{{ reservation.dateExpiration ? reservation.dateExpiration|date('d/m/Y') : '' }}</td>
+                    <td><span class="badge badge-{{ reservation.statusClass }}">{{ reservation.effectiveStatut }}</span></td>
+                    <td class="actions">
+                        <a href="{{ path('app_reservation_show', {'id': reservation.id}) }}">Détails</a>
+                        <a href="{{ path('app_reservation_edit', {'id': reservation.id}) }}">Modifier</a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="7" class="muted">Aucune réservation enregistrée pour le moment.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

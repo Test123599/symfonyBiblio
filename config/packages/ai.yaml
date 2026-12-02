@@ -1,0 +1,12 @@
+ai:
+    # Provider local compatible, sans clé API obligatoire. Aucun appel live n'est fait au lint.
+    platform:
+        ollama:
+            endpoint: '%env(OLLAMA_HOST_URL)%'
+            http_client: 'ai_ollama_http_client'
+
+    # Les deux agents sont des services applicatifs distincts, avec instructions séparées.
+    # Aucun outil SQL/action n'est exposé au LLM.
+    agent: ~
+
+    store: ~

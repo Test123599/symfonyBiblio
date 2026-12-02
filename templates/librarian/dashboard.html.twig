@@ -1,0 +1,112 @@
+{% extends 'base.html.twig' %}
+{% import 'components/icon.html.twig' as icons %}
+
+{% block title %}Tableau de bord bibliothécaire{% endblock %}
+
+{% block body %}
+    <div class="page-header">
+        <div class="page-header-main">
+            <p class="eyebrow">Vue d’ensemble</p>
+            <h1 class="page-title">Tableau de bord bibliothécaire</h1>
+            <p class="page-subtitle">Pilotez le catalogue, les emprunts et les réservations depuis un espace unique.</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-outline" href="{{ path('app_loan_index') }}">{{ icons.icon('loan', 17) }} Gérer les emprunts</a>
+            <a class="btn" href="{{ path('app_book_new') }}">{{ icons.icon('plus', 17) }} Nouveau livre</a>
+        </div>
+    </div>
+
+    {% if stats.overdueLoans > 0 %}
+        <div class="overdue-box" role="alert">
+            {{ icons.icon('alert', 20) }}
+            <span>{{ stats.overdueLoans }} emprunt(s) sont en retard.</span>
+            <a href="{{ path('app_loan_unreturned') }}">Consulter les retards</a>
+        </div>
+    {% endif %}
+
+    <div class="stat-grid">
+        <article class="stat-card">
+            <span class="stat-icon">{{ icons.icon('book') }}</span>
+            <strong>{{ stats.books }}</strong>
+            <span class="stat-label">Livres au catalogue</span>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon">{{ icons.icon('users') }}</span>
+            <strong>{{ stats.students }}</strong>
+            <span class="stat-label">Étudiants inscrits</span>
+        </article>
+        <article class="stat-card stat-warning">
+            <span class="stat-icon">{{ icons.icon('loan') }}</span>
+            <strong>{{ stats.activeLoans }}</strong>
+            <span class="stat-label">Emprunts non rendus</span>
+        </article>
+        <article class="stat-card stat-danger">
+            <span class="stat-icon">{{ icons.icon('alert') }}</span>
+            <strong>{{ stats.overdueLoans }}</strong>
+            <span class="stat-label">Emprunts en retard</span>
+        </article>
+        <article class="stat-card stat-success">
+            <span class="stat-icon">{{ icons.icon('calendar') }}</span>
+            <strong>{{ stats.confirmedReservations }}</strong>
+            <span class="stat-label">Réservations confirmées</span>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon">{{ icons.icon('author') }}</span>
+            <strong>{{ stats.authors }}</strong>
+            <span class="stat-label">Auteurs</span>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon">{{ icons.icon('tag') }}</span>
+            <strong>{{ stats.categories }}</strong>
+            <span class="stat-label">Catégories</span>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon">{{ icons.icon('building') }}</span>
+            <strong>{{ stats.publishers }}</strong>
+            <span class="stat-label">Éditeurs</span>
+        </article>
+    </div>
+
+    <section class="panel" aria-labelledby="quick-access-title">
+        <div class="panel-header">
+            <h2 id="quick-access-title">Accès rapides</h2>
+            <span class="muted">Les outils de gestion essentiels</span>
+        </div>
+        <div class="panel-body">
+            <div class="quick-grid">
+                <a class="quick-card" href="{{ path('app_book_index') }}">
+                    <span class="quick-icon">{{ icons.icon('book') }}</span>
+                    <span><strong>Gérer les livres</strong><small>Consulter et mettre à jour le catalogue.</small></span>
+                </a>
+                <a class="quick-card" href="{{ path('app_author_index') }}">
+                    <span class="quick-icon">{{ icons.icon('author') }}</span>
+                    <span><strong>Gérer les auteurs</strong><small>Fiches et biographies des auteurs.</small></span>
+                </a>
+                <a class="quick-card" href="{{ path('app_category_index') }}">
+                    <span class="quick-icon">{{ icons.icon('tag') }}</span>
+                    <span><strong>Gérer les catégories</strong><small>Organiser le catalogue par thème.</small></span>
+                </a>
+                <a class="quick-card" href="{{ path('app_publisher_index') }}">
+                    <span class="quick-icon">{{ icons.icon('building') }}</span>
+                    <span><strong>Gérer les éditeurs</strong><small>Maisons d’édition et coordonnées.</small></span>
+                </a>
+                <a class="quick-card" href="{{ path('app_loan_index') }}">
+                    <span class="quick-icon">{{ icons.icon('loan') }}</span>
+                    <span><strong>Consulter les emprunts</strong><small>Suivre les prêts et les retours.</small></span>
+                </a>
+                <a class="quick-card" href="{{ path('app_loan_unreturned') }}">
+                    <span class="quick-icon">{{ icons.icon('alert') }}</span>
+                    <span><strong>Livres non rendus</strong><small>Emprunts en cours et retards.</small></span>
+                </a>
+                <a class="quick-card" href="{{ path('app_librarian_users') }}">
+                    <span class="quick-icon">{{ icons.icon('users') }}</span>
+                    <span><strong>Utilisateurs inscrits</strong><small>Comptes étudiants et bibliothécaires.</small></span>
+                </a>
+                <a class="quick-card" href="{{ path('app_reservation_index') }}">
+                    <span class="quick-icon">{{ icons.icon('calendar') }}</span>
+                    <span><strong>Réservations</strong><small>Suivre et gérer les réservations.</small></span>
+                </a>
+            </div>
+        </div>
+    </section>
+{% endblock %}

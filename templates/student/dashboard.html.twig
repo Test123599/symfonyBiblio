@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de bord étudiant{% endblock %}
+
+{% block body %}
+    <div class="student-hero">
+        <h1>Bonjour {{ app.user.email }}</h1>
+        <p>Bienvenue dans votre espace étudiant. Retrouvez ici vos réservations et vos emprunts en cours.</p>
+    </div>
+
+    {% if stats.overdueLoans > 0 %}
+        <div class="overdue-box">
+            Vous avez {{ stats.overdueLoans }} emprunt(s) en retard.
+            <a href="{{ path('app_student_loans') }}">Consulter mes emprunts</a>.
+        </div>
+    {% endif %}
+
+    <div class="stat-grid">
+        <div class="stat-card">
+            <strong>{{ stats.activeReservations }}</strong>
+            Réservations actives
+            <small>Confirmées et encore valides</small>
+        </div>
+        <div class="stat-card">
+            <strong>{{ stats.pendingReservations }}</strong>
+            Réservations en attente
+            <small>En cours de traitement</small>
+        </div>
+        <div class="stat-card">
+            <strong>{{ stats.activeLoans }}</strong>
+            Emprunts en cours
+            <small>Livres actuellement empruntés</small>
+        </div>
+        <div class="stat-card">
+            <strong>{{ stats.overdueLoans }}</strong>
+            Emprunts en retard
+            <small>Retour attendu dépassé</small>
+        </div>
+    </div>
+
+    <h2>Accès rapides</h2>
+
+    <div class="quick-links">
+        <a class="btn" href="{{ path('app_catalogue') }}">Parcourir le catalogue</a>
+        <a class="btn btn-outline" href="{{ path('app_student_reservations') }}">Mes réservations</a>
+        <a class="btn btn-outline" href="{{ path('app_student_loans') }}">Mes emprunts</a>
+    </div>
+{% endblock %}

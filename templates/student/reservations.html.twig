@@ -1,0 +1,74 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes réservations{% endblock %}
+
+{% block body %}
+    <h1>Mes réservations</h1>
+
+    <p class="muted">Retrouvez ici toutes vos réservations. Une réservation confirmée est valable 24 heures.</p>
+
+    <div class="quick-links">
+        <a class="btn" href="{{ path('app_catalogue') }}">Parcourir le catalogue</a>
+    </div>
+
+    {% if reservations is empty %}
+        <div class="empty-state">
+            <p><strong>Vous n’avez aucune réservation pour le moment.</strong></p>
+            <p>Parcourez le catalogue pour réserver un livre disponible.</p>
+            <a class="btn btn-outline" href="{{ path('app_catalogue') }}">Voir le catalogue</a>
+        </div>
+    {% else %}
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Livre</th>
+                        <th>Date de réservation</th>
+                        <th>Date d’expiration</th>
+                        <th>Statut</th>
+                        <th>Validité</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for reservation in reservations %}
+                    {% set statut = reservation.effectiveStatut %}
+                    <tr>
+                        <td>
+                            {% if reservation.book %}
+                                <a href="{{ path('app_catalogue_show', {'id': reservation.book.id}) }}">{{ reservation.book.titre }}</a>
+                            {% else %}
+                                <span class="muted">Livre supprimé</span>
+                            {% endif %}
+                        </td>
+                        <td class="nowrap">{{ reservation.dateReservation ? reservation.dateReservation|date('d/m/Y à H:i') : '' }}</td>
+                        <td class="nowrap">{{ reservation.dateExpiration ? reservation.dateExpiration|date('d/m/Y à H:i') : '' }}</td>
+                        <td><span class="badge badge-{{ reservation.statusClass }}">{{ statut }}</span></td>
+                        <td>
+                            {% if statut == 'Confirmée' %}
+                                <span class="badge badge-success">Valide</span>
+                            {% elseif statut == 'Expirée' %}
+                                <span class="badge badge-danger">Expirée</span>
+                            {% else %}
+                                <span class="muted">—</span>
+                            {% endif %}
+                        </td>
+                        <td class="actions">
+                            {% if reservation.book %}
+                                <a href="{{ path('app_catalogue_show', {'id': reservation.book.id}) }}">Voir la fiche</a>
+                            {% endif %}
+
+                            {% if statut == 'Confirmée' %}
+                                <form class="inline-form" method="post" action="{{ path('app_student_reservation_cancel', {'id': reservation.id}) }}" onsubmit="return confirm('Voulez-vous vraiment annuler cette réservation ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('cancel_reservation' ~ reservation.id) }}">
+                                    <button type="submit" class="btn-small btn-danger">Annuler ma réservation</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+{% endblock %}

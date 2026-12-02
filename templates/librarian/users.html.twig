@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+{% import 'components/icon.html.twig' as icons %}
+
+{% block title %}Utilisateurs inscrits{% endblock %}
+
+{% block body %}
+    <div class="page-header">
+        <div class="page-header-main">
+            <p class="eyebrow">Administration</p>
+            <h1 class="page-title">Utilisateurs inscrits</h1>
+            <p class="page-subtitle">
+                Liste en lecture seule des comptes enregistrés. Les mots de passe et informations sensibles ne sont jamais affichés.
+                La date d’inscription n’est pas stockée dans le modèle actuel.
+            </p>
+        </div>
+        <div class="page-actions">
+            <span class="badge badge-soft">{{ icons.icon('users', 14) }} {{ users|length }} compte{{ users|length > 1 ? 's' : '' }}</span>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Id</th>
+                    <th>Email</th>
+                    <th>Rôle(s)</th>
+                    <th>Statut du compte</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for user in users %}
+                <tr>
+                    <td class="id-cell">#{{ user.id }}</td>
+                    <td>
+                        <div class="book-inline">
+                            <span class="avatar">{{ user.email|slice(0, 2)|upper }}</span>
+                            <span class="cell-title">{{ user.email }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        {% for role in user.roles %}
+                            {% if role == 'ROLE_LIBRARIAN' %}
+                                <span class="badge badge-success">Bibliothécaire</span>
+                            {% elseif role == 'ROLE_STUDENT' %}
+                                <span class="badge badge-warning">Étudiant</span>
+                            {% elseif role == 'ROLE_USER' %}
+                                <span class="badge badge-secondary">Utilisateur</span>
+                            {% else %}
+                                <span class="badge badge-secondary">{{ role }}</span>
+                            {% endif %}
+                        {% endfor %}
+                    </td>
+                    <td><span class="badge badge-success">Actif</span></td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="4" class="table-empty">Aucun utilisateur enregistré.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <p class="muted" style="margin-top: 18px; font-size: .84rem;">
+        Cette page ne propose aucune action de modification ou de suppression de compte.
+    </p>
+{% endblock %}

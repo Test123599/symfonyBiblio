@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des emprunts{% endblock %}
+
+{% block body %}
+    <h1>Gestion des emprunts</h1>
+
+    <div class="quick-links">
+        <a class="btn" href="{{ path('app_loan_new') }}">Enregistrer un emprunt</a>
+        <a class="btn" href="{{ path('app_loan_unreturned') }}">Voir les livres non rendus</a>
+    </div>
+
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Id</th>
+                    <th>Étudiant</th>
+                    <th>Livre</th>
+                    <th>Date de l’emprunt</th>
+                    <th>Retour prévu</th>
+                    <th>Retour effectif</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for loan in loans %}
+                <tr>
+                    <td>{{ loan.id }}</td>
+                    <td>{{ loan.user ? loan.user.email : 'Non renseigné' }}</td>
+                    <td>{{ loan.book ? loan.book.titre : 'Non renseigné' }}</td>
+                    <td>{{ loan.dateEmprunt ? loan.dateEmprunt|date('d/m/Y') : '' }}</td>
+                    <td>{{ loan.dateRetourPrevue ? loan.dateRetourPrevue|date('d/m/Y') : '' }}</td>
+                    <td>{{ loan.dateRetourEffective ? loan.dateRetourEffective|date('d/m/Y') : '' }}</td>
+                    <td><span class="badge badge-{{ loan.statusClass }}">{{ loan.statusLabel }}</span></td>
+                    <td class="actions">
+                        <a href="{{ path('app_loan_show', {'id': loan.id}) }}">Détails</a>
+                        <a href="{{ path('app_loan_edit', {'id': loan.id}) }}">Modifier</a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="8" class="muted">Aucun emprunt enregistré pour le moment.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

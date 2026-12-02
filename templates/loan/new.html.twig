@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvel emprunt{% endblock %}
+
+{% block body %}
+    <h1>Enregistrer un emprunt</h1>
+
+    <p class="muted">
+        Un emprunt ne peut être enregistré que si l’étudiant possède une réservation confirmée,
+        valide et non encore utilisée pour le livre sélectionné.
+    </p>
+
+    {{ include('loan/_form.html.twig') }}
+
+    <a href="{{ path('app_loan_index') }}">Retour à la liste</a>
+{% endblock %}

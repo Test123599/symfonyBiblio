@@ -1,0 +1,68 @@
+URGENT — Régression des deux agents IA après la refonte UI/UX.
+
+**Problème observé :**
+Avant la refonte des templates, les deux agents IA fonctionnaient.
+
+Maintenant :
+- Reader Assistant reste bloqué sur « Envoyer » / « Recherche dans les informations… ».
+- Même une soumission vide peut laisser l'interface en chargement.
+- Les questions conversationnelles comme « Comment fonctionne l'emprunt d'un livre ? » ne reçoivent plus de réponse.
+- AI Book Recommendations reste également bloqué sur l'analyse et ne retourne aucun résultat.
+
+**OBJECTIF :** identifier et corriger la régression sans casser le design récent ni les fonctionnalités IA précédemment opérationnelles.
+
+### Étape 1 — Comparer avec l'ancien fonctionnement
+Inspecter les modifications récentes et les différences dans :
+- `templates/student/reader_assistant.html.twig`
+- Le template des recommandations IA.
+- `assets/reader_assistant.js`
+- Le JavaScript de l'agent de recommandations.
+- `base.html.twig`
+- Les imports et chargements JavaScript/CSS.
+
+Vérifier les IDs, attributs `data-*`, formulaires, routes, méthodes HTTP, CSRF et sélecteurs utilisés par JavaScript.
+
+### Étape 2 — Diagnostiquer les requêtes
+Pour chacun des deux agents :
+- Vérifier que le JavaScript est bien chargé et exécuté.
+- Vérifier qu'une soumission vide ne déclenche pas une requête inutile.
+- Vérifier que le formulaire appelle la bonne route POST.
+- Vérifier le statut HTTP et le contenu réel de la réponse.
+- Vérifier les erreurs JavaScript dans la console.
+- Vérifier les erreurs Symfony dans les logs.
+- Vérifier les réponses 403, 422, 500 et 503.
+- Vérifier les timeouts Ollama.
+
+Ne pas supposer que le problème vient d'Ollama : identifier d'abord où le processus se bloque.
+
+### Étape 3 — Corriger les interfaces
+- Un champ vide doit afficher une validation et ne pas lancer une analyse.
+- Le bouton doit afficher un état de chargement uniquement pendant une vraie requête.
+- La réponse doit être affichée correctement.
+- En cas d'erreur, afficher un message explicite.
+- Toujours réactiver le bouton et arrêter le spinner dans un finally.
+- Éviter les doubles soumissions.
+- Préserver le fonctionnement HTML et AJAX existant.
+- Préserver le CSRF.
+
+### Étape 4 — Vérifier le backend IA
+Si les endpoints fonctionnent mais pas l'interface, ne pas modifier les services IA.
+
+Si le backend est également défaillant, comparer son comportement avec la version précédente qui fonctionnait et corriger uniquement la cause identifiée.
+
+Vérifier :
+1. Reader Assistant avec « Comment fonctionne l'emprunt d'un livre ? »
+2. Reader Assistant avec une question sur les vrais livres de bb.
+3. AI Book Recommendations avec une demande de recommandation.
+4. Soumission vide dans les deux agents.
+5. Ollama arrêté : message d'erreur propre, sans chargement infini.
+
+### Contraintes
+- Conserver le design actuel.
+- Ne pas modifier les règles métier.
+- Ne pas inventer de données ni de réponses IA.
+- Ne pas modifier la base principale `bb`.
+- Utiliser `bb_test` pour les tests.
+- Ne pas supprimer les fonctionnalités existantes.
+
+**Ne t'arrête pas au diagnostic : corrige, teste et fournis un rapport avec la cause exacte, les fichiers modifiés et les résultats des tests.**

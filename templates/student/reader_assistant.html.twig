@@ -1,0 +1,99 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Assistant conversationnel IA{% endblock %}
+
+{% block body %}
+    <section
+        class="ai-page reader-assistant"
+        aria-labelledby="reader-assistant-title"
+        data-catalogue-url="{{ path('app_catalogue_show', {'id': 0}) }}"
+    >
+        <p class="eyebrow">Agent IA 2</p>
+        <h1 id="reader-assistant-title">Assistant conversationnel IA</h1>
+        <p class="muted">
+            Posez des questions en français sur le catalogue, la disponibilité, les emprunts, les retours, les réservations
+            et les règles explicitement définies par l’application. L’assistant est strictement informatif et ne modifie rien.
+        </p>
+
+        {% if answer is not null and answer.status != 'ok' %}
+            <div class="flash flash-error" role="alert">
+                <strong>{{ answer.status == 'provider_unavailable' ? 'Service IA indisponible.' : 'Message non traité.' }}</strong>
+                {{ answer.message }}
+                Aucune règle ni disponibilité n’est inventée.
+            </div>
+        {% endif %}
+
+        <section class="conversation-section" aria-labelledby="conversation-title">
+            <h2 id="conversation-title">Conversation</h2>
+
+            {% if conversation is empty %}
+                <div class="empty-state ai-empty">
+                    <p><strong>Aucune conversation pour le moment.</strong></p>
+                    <p>Exemples : « Comment réserver un livre ? », « Ce livre est-il disponible ? », « Combien de temps dure un emprunt ? », « Que se passe-t-il si je suis en retard ? ».</p>
+                </div>
+            {% else %}
+                <ol class="conversation" aria-label="Historique de conversation">
+                    {% for message in conversation %}
+                        <li class="message message-{{ message.role == 'user' ? 'student' : 'assistant' }}">
+                            <span class="message-author">{{ message.role == 'user' ? 'Vous' : 'Assistant IA' }}</span>
+                            <p>{{ message.content }}</p>
+                        </li>
+                    {% endfor %}
+                </ol>
+            {% endif %}
+        </section>
+
+        <form method="post" action="{{ path('app_student_reader_assistant_ask') }}" class="ai-form reader-form" data-ai-form novalidate>
+            <input type="hidden" name="_token" value="{{ csrf_token('reader_assistant') }}">
+
+            <label for="reader-assistant-message">Votre question</label>
+            <textarea
+                id="reader-assistant-message"
+                name="message"
+                rows="4"
+                maxlength="2000"
+                required
+                placeholder="Ex. : Le livre … est-il disponible ? Comment annuler ma réservation ?"
+            >{{ submittedMessage }}</textarea>
+            <p class="field-help">2000 caractères maximum. Votre conversation est privée à votre session étudiant.</p>
+
+            <div class="ai-actions">
+                <button type="submit" class="btn" data-ai-submit>Envoyer</button>
+                <span class="loading-indicator" data-ai-loading hidden role="status" aria-live="polite">Recherche dans les informations…</span>
+            </div>
+            <p class="flash flash-error" data-ai-error hidden role="alert"></p>
+        </form>
+
+        {# Rempli en mode AJAX avec les livres réels renvoyés par le serveur. #}
+        <section class="conversation-references" data-ai-references hidden>
+            <h2>Livres réels à consulter</h2>
+            <ul></ul>
+        </section>
+
+        {% if conversation is not empty %}
+            <form method="post" action="{{ path('app_student_reader_assistant_clear') }}" class="clear-conversation-form">
+                <input type="hidden" name="_token" value="{{ csrf_token('reader_assistant_clear') }}">
+                <button type="submit" class="btn btn-outline btn-small">Effacer ma conversation</button>
+            </form>
+        {% endif %}
+
+        {% if answer is not null and answer.books is not empty %}
+            <section class="conversation-references" aria-labelledby="real-references-title">
+                <h2 id="real-references-title">Livres réels à consulter</h2>
+                <ul>
+                    {% for book in answer.books %}
+                        <li>
+                            <a href="{{ path('app_catalogue_show', {'id': book.id}) }}">{{ book.title }}</a>
+                            — {{ book.author ? book.author : 'Auteur non renseigné' }}
+                            — <span class="badge badge-{{ book.available ? 'success' : 'danger' }}">{{ book.availability }}</span>
+                            ({{ book.quantity }} exemplaire(s))
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+    </section>
+
+    {# Sans JS : le formulaire POSTe normalement (HTML). Avec JS : soumission asynchrone + finally. #}
+    <script type="module" src="{{ asset('reader_assistant.js') }}"></script>
+{% endblock %}

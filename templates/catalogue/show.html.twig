@@ -1,0 +1,81 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ book.titre ?? 'Fiche du livre' }}{% endblock %}
+
+{% block body %}
+    <p><a href="{{ path('app_catalogue') }}">← Retour au catalogue</a></p>
+
+    <div class="book-detail">
+        <div class="book-detail-cover">
+            {{ book.titre ? book.titre|slice(0, 2)|upper : '📖' }}
+        </div>
+
+        <div class="book-detail-info">
+            <h1>{{ book.titre ?? 'Titre non renseigné' }}</h1>
+
+            <span class="badge badge-{{ book.isAvailable ? 'success' : 'danger' }}">{{ book.statut }}</span>
+
+            <div class="book-facts">
+                <div class="book-fact">
+                    <span>Auteur</span>
+                    <strong>{{ book.author ? ((book.author.prénom ~ ' ' ~ book.author.nom)|trim) : 'Non renseigné' }}</strong>
+                </div>
+                <div class="book-fact">
+                    <span>Catégorie</span>
+                    <strong>{{ book.category ? book.category.nom : 'Non renseignée' }}</strong>
+                </div>
+                <div class="book-fact">
+                    <span>Éditeur</span>
+                    <strong>{{ book.publisher ? book.publisher.nom : 'Non renseigné' }}</strong>
+                </div>
+                <div class="book-fact">
+                    <span>ISBN</span>
+                    <strong>{{ book.isbn ?? 'Non renseigné' }}</strong>
+                </div>
+                <div class="book-fact">
+                    <span>Année</span>
+                    <strong>{{ book.année ? book.année|date('Y') : 'Non renseignée' }}</strong>
+                </div>
+                <div class="book-fact">
+                    <span>Exemplaires disponibles</span>
+                    <strong>{{ book.quantité ?? 0 }}</strong>
+                </div>
+            </div>
+
+            <h2>Résumé</h2>
+            <p>
+                {% if book.résumé %}
+                    {{ book.résumé|nl2br }}
+                {% else %}
+                    <span class="muted">Aucun résumé n’est disponible pour ce livre.</span>
+                {% endif %}
+            </p>
+
+            <div class="reservation-box">
+                {% if canReserve %}
+                    <p><strong>Ce livre est disponible.</strong> Vous pouvez le réserver dès maintenant. La réservation est valable 24 heures.</p>
+                    <form method="post" action="{{ path('app_student_reservation_create', {'id': book.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('reserve' ~ book.id) }}">
+                        <button type="submit">Réserver ce livre</button>
+                    </form>
+                {% else %}
+                    <p><strong>Réservation impossible.</strong></p>
+                    <p>{{ unavailabilityReason }}</p>
+
+                    {% if activeReservation %}
+                        <p class="muted">
+                            Votre réservation
+                            {% if activeReservation.isExpired %}
+                                a expiré le {{ activeReservation.dateExpiration ? activeReservation.dateExpiration|date('d/m/Y à H:i') : '' }}.
+                            {% else %}
+                                est valable jusqu’au {{ activeReservation.dateExpiration ? activeReservation.dateExpiration|date('d/m/Y à H:i') : '' }}.
+                            {% endif %}
+                        </p>
+                    {% endif %}
+
+                    <a class="btn btn-outline" href="{{ path('app_catalogue') }}">Retour au catalogue</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}
